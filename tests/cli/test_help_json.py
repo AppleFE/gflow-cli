@@ -33,6 +33,11 @@ REPO = Path(__file__).resolve().parents[2]
 # spends Veo credits, image spends the daily image quota, `audio generate` spends ElevenLabs
 # credits). Reads, exports, upscales and local work are False.
 EXPECTED_TREE: dict[str, bool] = {
+    "apps cutout": False,
+    "apps extract": False,
+    "apps list": False,
+    "apps sticker": False,
+    "apps svg": False,
     "audio narrate": False,
     "voice tts": False,
     "audio generate": True,

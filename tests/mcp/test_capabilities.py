@@ -36,6 +36,12 @@ _VIDEO = "generate.video"
 #: upscale). A new command fails test_every_cli_command_has_a_capability_entry until it
 #: is added here, which forces the question "does the capability document still hold?".
 COMMAND_CAPABILITY: dict[str, str | None] = {
+    # Fork addition: Flow Tools are outside the generation-lifecycle vocabulary.
+    "apps cutout": None,
+    "apps extract": None,
+    "apps list": None,
+    "apps sticker": None,
+    "apps svg": None,
     "audio narrate": None,
     "voice tts": None,
     "audio generate": None,  # ElevenLabs sound generation, not a Flow capability

@@ -3740,3 +3740,16 @@ async with FlowApiClient(profile_dir=profile_dir) as client:
 - [TELEMETRY](TELEMETRY.md) — local weekly usage metrics, telemetry.db, and kill switches
 - [PLAN](../PLAN.md) — what ships in which phase
 
+## Flow Tools (`gflow apps`)
+
+Fork addition (AppleFE/gflow-cli). Drives Google's Flow Tools, the Nano Banana 3 mini-apps
+inside a Flow project, once per call. No command here spends credits. Details, measured times
+and limits: [FLOW_TOOLS.md](FLOW_TOOLS.md).
+
+| Command | What it does |
+|---|---|
+| `gflow apps list` | List the known Flow Tools and which command drives each |
+| `gflow apps extract IMAGE --out-dir DIR` | Split an image into transparent layers, a repainted background and `manifest.json` |
+| `gflow apps cutout IMAGE [--object NAME] --out-file F.png` | Cut one object out of an image as a transparent PNG |
+| `gflow apps sticker PROMPT [--style S] --out-file F.png` | Make a sticker on a transparent background |
+| `gflow apps svg PROMPT --out-file F.svg` | Create a layered SVG with live text |

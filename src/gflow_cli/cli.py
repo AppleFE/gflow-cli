@@ -29,6 +29,7 @@ from gflow_cli._cli_helpers import (
     spends_credits,
     wants_json_output,
 )
+from gflow_cli.cli_apps import apps as _apps_group
 from gflow_cli.cli_audio import audio as _audio_group
 from gflow_cli.cli_auth_upload_terms import accept_upload_terms as _accept_upload_terms
 from gflow_cli.cli_cancel import cancel as _cancel_command
@@ -778,6 +779,7 @@ main.add_command(_models_command)
 main.add_command(_scene_group)
 main.add_command(_telemetry_group)
 main.add_command(_tools_group)
+main.add_command(_apps_group)
 
 
 # --- mcp --------------------------------------------------------------------

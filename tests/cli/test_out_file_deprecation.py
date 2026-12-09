@@ -45,6 +45,10 @@ _NINE_COMMANDS = (
 # New verbs (the #1193 bridges): --out-file and no -o/--output PATH spelling at all.
 # The walk sees every registered name, so the `gen` alias is listed too.
 _OUT_FILE_ONLY = {
+    # Fork addition: gflow apps saves exactly one file, named by --out-file.
+    "apps cutout",
+    "apps sticker",
+    "apps svg",
     "audio narrate",
     "voice tts",
     "image generate",

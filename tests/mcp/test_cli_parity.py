@@ -109,6 +109,14 @@ CLI_TO_MCP: dict[str, str] = {
 # entries are backlog, not policy — moving one to CLI_TO_MCP is the upgrade
 # path. Everything else is a considered exclusion.
 _MCP_EXEMPT: dict[str, str] = {
+    # Fork addition (AppleFE/gflow-cli): 'gflow apps' drives Flow Tools by their UI in
+    # a sandboxed frame. Each run holds the profile's browser for one to two minutes
+    # and has no HTTP twin, so it is CLI-only until a queue-backed design exists.
+    "apps list": "fork addition: static registry of Flow Tools; CLI-only for now",
+    "apps extract": "fork addition: UI-driven Flow Tool (Image Extract); not yet ported",
+    "apps cutout": "fork addition: UI-driven Flow Tool (Collage cutout); not yet ported",
+    "apps sticker": "fork addition: UI-driven Flow Tool (Sticker Maker); not yet ported",
+    "apps svg": "fork addition: UI-driven Flow Tool (SVG Editor); not yet ported",
     # Not a gap: the twin is a protocol method, not a tool. SEP-2663 `tasks/cancel` and
     # `gflow cancel` store the same row state through worker.queue.abort_task, and the
     # MCP side also stops a job running in its own server. What differs is the report:
