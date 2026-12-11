@@ -1,6 +1,6 @@
 # gflow-cli：Google Flow 的 MCP 服务器和命令行工具（Veo 3.1、Omni、Nano Banana）
 
-[English](README.md) | **简体中文**
+[English](README.md) | **简体中文** | [Português (Brasil)](README.pt-BR.md)
 
 > **gflow-cli 是一个开源的 MCP 服务器和命令行工具，用于自动化 [Google Flow](https://labs.google/fx/tools/flow)。** 它可以在 Claude Code、Claude Desktop、Cursor、Codex、VS Code 或终端中生成 Veo 3.1 和 Omni 视频，以及 Nano Banana 和 Imagen 图片，费用计入你自己 Google 账号的 Flow 积分。可作为 Google Flow 命令行工具或 Veo MCP 服务器使用。通过 PyPI 安装：`uv tool install gflow-cli`（MIT 许可，支持 macOS、Windows 和 Linux）。
 
@@ -27,13 +27,15 @@
 |---|---|---|
 | `image t2i` | headless | 使用 `nano2` 的文生图（任意宽高比，数量 1-4），或 9:16、数量 1、无参考图的 `nano2-lite` / `nano-pro` / `nano3`：已测量的图片请求形态 |
 | `image generate` | headless | 解析为 `t2i` 或 `i2i`；解析后的命令适用相同规则 |
-| `image i2i` | headless | 使用 `nano2` 且恰好一张项目内参考图，或通过 `--reference-entity` 及其 `--reference-entity-name` 传入一个已保存的角色（数量 1-4） |
+| `image i2i` | headless | 已测量的参考图形态（[DIRECT_TRANSPORT](docs/DIRECT_TRANSPORT.md)）：使用 `nano2` 时，一张参考图（项目内，有无说明均可，或来自其他项目；数量 1-4），或 2 到 4 张不同的带说明参考图（9:16，数量 1；项目内的参考图须未保留本地文件）；使用 `nano2-lite` / `nano-pro` / `nano3` 时，一张来自其他项目的图片（9:16，数量 1）；或通过 `--reference-entity` 及其 `--reference-entity-name` 传入一个已保存的角色（数量 1-4）；均不可带 `--thinking-level` |
 | `run` | per row | 每个图片行按自身形态选择路径；带 `"ref"` 或角色的行走 UI 路径，只要有一行走 UI，整次运行都以有头模式启动 |
 | `video t2v` | headless | `--model omni-1.2-flash --duration 4 --resolution 360p`，9:16 或 16:9，数量 1：已测量的文生视频键。未指定 `--model` 时，键由账号 Flow 设置中选中的模型构成；若该选择构成已测量的键，命令走直接路径 |
 | `video i2v` | headless | **本地**起始帧，9:16，默认模型（Veo 3.1 Lite）或 `--model veo-lite`，不带 `--duration` / `--resolution`：已测量的图生视频键。EXIF 方向为四分之一圈旋转的 JPEG（竖拍的手机照片）走 UI 路径 |
 | `video generate` | headless | 解析为 `t2v` / `i2v` / `r2v`；适用解析后命令的规则 |
 | `video upscale` | headless | 本地媒体库中有 workflow id 且为 16:9 或 9:16 的片段，任意模型：1080p 和 720p 通过 Flow 的导出请求（令牌在浏览器中生成），720p 原片和 270p GIF 无需令牌直接读取。4K 按决定走同一路径，未测量（没有 Ultra 账号；消耗积分）；设置 `GFLOW_CLI_MAX_CREDITS` 时仍走菜单（[#1554](https://github.com/ffroliva/gflow-cli/issues/1554)） |
 | `image upscale` | headless | 2K 通过 Flow 的放大请求完成，令牌在浏览器中生成；已在两个账户上测量，0 积分（[#1592](https://github.com/ffroliva/gflow-cli/issues/1592)）。拒绝无头令牌的账户会以有头模式重试一次。4K 按决定走同一路径（未测量） |
+| `image layers` | headless | 在 `flow.google.com` 上通过直接 HTTP（无头浏览器生成令牌）单次请求拆分图层（`b7qELb`），0 Veo 积分；配置代理时走页面内无头上下文，自动新建项目时为有头 |
+| `image svg` | headless | 在 `flow.google.com` 上通过直接 HTTP（无头浏览器生成令牌）单次请求生成分层 SVG（`NY6MHc`），0 Veo 积分；配置代理时走页面内无头上下文，自动新建项目时为有头 |
 | `video chain` | per clip | 每个片段都是已测量形态时走直接路径；只要有一个片段走 UI，整条链都以有头模式启动 |
 | `serve` | same rules | MCP 工具和 HTTP 端点与 CLI 完全相同地为每个请求选择路径；`browser_visibility` 是 `--browser-visibility` 的单次调用对应参数 |
 | `mcp run` | same rules | 同 `serve` |
@@ -84,6 +86,7 @@
 | `video transcribe` | none | 调用已配置的转写端点 |
 | `voice tts` | none | 调用已配置的文字转语音服务 |
 | `audio narrate` (deprecated) | none | 调用已配置的文字转语音服务 |
+| `audio generate` | none | 调用 ElevenLabs 音效生成（`ELEVENLABS_API_KEY`）；不需要 Flow 账号，也不消耗 Flow 额度 |
 | `docs` | none | 随包附带的文档 |
 | `data list` | none | 本地媒体库（除 `data sync` 外的所有 `data` 子命令） |
 | `data sync` | flow.google.com 上为 none；labs.google 上为 headed | 在 flow.google.com 上直接读取项目标题，以及媒体标题与存在状态，不使用浏览器（[#1799](https://github.com/ffroliva/gflow-cli/issues/1799)、[#1815](https://github.com/ffroliva/gflow-cli/issues/1815)）；在 labs.google 上于该配置文件的浏览器中读取每个项目 |
@@ -107,7 +110,7 @@ Flow 以异常活动为由拒绝的直接提交，会从一个新的无头浏览
 | | |
 |---|---|
 | **它是什么** | 一个 Python 包，同时是 Google Flow 的命令行工具（`gflow`）和 MCP 服务器（`gflow mcp run`、`gflow serve`） |
-| **面向 Agent** | **35 个 MCP 工具**，外加资源和提示词，支持 stdio 和 Streamable HTTP；已在[官方 MCP Registry](https://registry.modelcontextprotocol.io/) 中登记为 `io.github.ffroliva/gflow-cli` |
+| **面向 Agent** | **37 个 MCP 工具**，外加资源和提示词，支持 stdio 和 Streamable HTTP；已在[官方 MCP Registry](https://registry.modelcontextprotocol.io/) 中登记为 `io.github.ffroliva/gflow-cli` |
 | **面向终端** | 70 多个命令，退出码有明确类型，大多数支持 `--json` 输出；`gflow --help --json` 可为 Agent 输出完整命令树 |
 | **视频模型** | Veo 3.1 Lite、Fast 和 Quality；Omni Flash 和 Omni 1.2 Flash（最长 15 秒，最多 7 张参考图） |
 | **图片模型** | Nano Banana 2.1、Nano Banana Pro、Nano Banana 2 Lite、Nano Banana 3、Imagen 4 |
@@ -298,7 +301,7 @@ gflow auth login --browser chrome
 
 | | gflow-cli | [GTAI-1/flow-mcp](https://github.com/GTAI-1/flow-mcp) | [ByteLandTechnology/flow-mcp](https://github.com/ByteLandTechnology/flow-mcp) | [kodelyx/flow-agent](https://github.com/kodelyx/flow-agent) | [swissmarley/gflow-cli](https://github.com/swissmarley/gflow-cli) | [crisng95/flowkit](https://github.com/crisng95/flowkit) |
 |---|---|---|---|---|---|---|
-| 使用方式 | 命令行和 MCP 服务器（35 个工具），两者一致性由 CI 保证 | MCP 服务器、本地网页面板 | MCP 服务器 | 命令行、MCP 服务器（5 个工具）、OpenAI 兼容 REST API | 命令行 | Chrome 扩展、本地 REST API、仪表盘 |
+| 使用方式 | 命令行和 MCP 服务器（37 个工具），两者一致性由 CI 保证 | MCP 服务器、本地网页面板 | MCP 服务器 | 命令行、MCP 服务器（5 个工具）、OpenAI 兼容 REST API | 命令行 | Chrome 扩展、本地 REST API、仪表盘 |
 | 安装 | `uv tool install gflow-cli`（PyPI） | git clone，npm 构建 | npm、二进制文件 | 克隆、`pip install -e`、未打包的 Chrome 扩展、桥接进程 | npm | git clone，加载未打包的扩展 |
 | 官方 MCP Registry | 是 | — | — | — | 无 MCP | 无 MCP |
 | 通过 HTTP 提供 MCP | 是（`gflow serve`） | — | — | SSE（见其 `docs/MCP_GUIDE.md`） | 无 MCP | 无 MCP |
