@@ -6,6 +6,8 @@
 
 > **gflow-cli is an open-source MCP server and command-line tool that automates [Google Flow](https://labs.google/fx/tools/flow).** It generates Veo 3.1 and Omni video and Nano Banana and Imagen images from Claude Code, Claude Desktop, Cursor, Codex, VS Code or your terminal, billed to your own Google account's Flow credits. Use it as a Google Flow CLI or a Veo MCP server. Install it from PyPI with `uv tool install gflow-cli` (MIT, macOS, Windows and Linux).
 
+> **This is the [AppleFE fork](https://github.com/AppleFE/gflow-cli).** It adds `gflow apps` (Nano Banana 3 cutouts, stickers, layers and SVG), which the PyPI package does not have. Install it with `uv tool install --force --with playwright==1.65.3 "git+https://github.com/AppleFE/gflow-cli@develop"`. Details: [FLOW_TOOLS](docs/FLOW_TOOLS.md).
+
 [![PyPI version](https://img.shields.io/pypi/v/gflow-cli.svg)](https://pypi.org/project/gflow-cli/)
 [![CI](https://github.com/ffroliva/gflow-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/ffroliva/gflow-cli/actions/workflows/ci.yml)
 [![Python versions](https://img.shields.io/pypi/pyversions/gflow-cli.svg)](https://pypi.org/project/gflow-cli/)

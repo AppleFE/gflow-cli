@@ -3802,7 +3802,7 @@ async with FlowApiClient(profile_dir=profile_dir) as client:
 
 Fork addition (AppleFE/gflow-cli). Drives Google's Flow Tools, the Nano Banana 3 mini-apps
 inside a Flow project, once per call. No command here spends credits. Details, measured times
-and limits: [FLOW_TOOLS.md](FLOW_TOOLS.md).
+and limits: [FLOW_TOOLS.md](https://github.com/AppleFE/gflow-cli/blob/develop/docs/FLOW_TOOLS.md).
 
 | Command | What it does |
 |---|---|
