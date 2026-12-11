@@ -7,7 +7,9 @@
 
 ```bash
 uv tool install --force --with playwright==1.65.3 "git+https://github.com/AppleFE/gflow-cli@develop"
-gflow auth login          # once per machine: sign in to the Google account that has Flow
+# once per machine; needs uv, Google Chrome and a display for the sign-in
+uv tool run --from playwright==1.65.3 playwright install chromium   # ~150 MB
+gflow auth login --browser chrome                                   # the Google account that has Flow
 gflow apps list
 ```
 
