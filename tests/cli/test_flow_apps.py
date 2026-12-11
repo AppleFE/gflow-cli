@@ -3,12 +3,14 @@
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import json
 
 import pytest
 from click.testing import CliRunner
 
+from gflow_cli import flow_apps_driver
 from gflow_cli.cli import main
 from gflow_cli.flow_apps import (
     FLOW_APPS,
@@ -126,3 +128,34 @@ def test_sticker_style_choices_match_the_registry() -> None:
     )
     assert result.exit_code == 2
     assert set(STICKER_STYLES) >= {"none", "die-cut", "emblem"}
+
+
+class _Button:
+    def __init__(self, name: str, visible: bool, clicked: list[str]) -> None:
+        self._name, self._visible, self._clicked = name, visible, clicked
+        self.first = self
+
+    async def is_visible(self) -> bool:
+        return self._visible
+
+    async def click(self, *, timeout: float) -> None:
+        self._clicked.append(self._name)
+
+
+class _StickerPanel:
+    def __init__(self, *, welcome: bool) -> None:
+        self._welcome = welcome
+        self.clicked: list[str] = []
+
+    def get_by_role(self, _role: str, *, name: str, exact: bool = False) -> _Button:
+        return _Button(name, name != "Write a Prompt" or self._welcome, self.clicked)
+
+
+@pytest.mark.parametrize(("welcome", "clicked"), [(True, "Write a Prompt"), (False, "Prompt")])
+def test_sticker_prompt_is_reached_through_the_welcome_dialog_when_it_is_up(
+    welcome: bool, clicked: str
+) -> None:
+    # A project with no sticker yet opens on a dialog that takes the panel's clicks.
+    panel = _StickerPanel(welcome=welcome)
+    asyncio.run(flow_apps_driver._choose_prompt_source(panel))  # pyright: ignore[reportArgumentType, reportPrivateUsage]
+    assert panel.clicked == [clicked]

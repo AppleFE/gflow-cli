@@ -217,6 +217,19 @@ async def _layer_position(frame: Frame, app: FlowApp, name: str) -> tuple[int, i
         raise _drift(app, f"could not read the position of the layer {name!r}") from exc
 
 
+async def _choose_prompt_source(frame: Frame) -> None:
+    """Switch Sticker Maker to making stickers from a prompt.
+
+    In a project with no sticker yet, a welcome dialog covers the panel and takes every
+    click meant for it, so the dialog's own prompt button is the only way in.
+    """
+    welcome = frame.get_by_role("button", name="Write a Prompt").first
+    if await welcome.is_visible():
+        await welcome.click(timeout=8_000)
+        return
+    await frame.get_by_role("button", name="Prompt", exact=True).first.click(timeout=8_000)
+
+
 async def make_sticker(  # noqa: PLR0913 - one recipe, its inputs
     page: Page,
     frame: Frame,
@@ -230,7 +243,7 @@ async def make_sticker(  # noqa: PLR0913 - one recipe, its inputs
     """Generate a sticker from *prompt* and save its transparent PNG to *out_file*."""
     before: list[str] = await frame.evaluate(_STICKERS_JS)
     try:
-        await frame.get_by_role("button", name="Prompt", exact=True).first.click(timeout=8_000)
+        await _choose_prompt_source(frame)
         await frame.get_by_placeholder("Describe your sticker", exact=False).first.fill(prompt)
         await frame.get_by_role("button", name=STICKER_STYLES[style]).first.click(timeout=5_000)
         await frame.get_by_role("button", name="Generate", exact=True).first.click(timeout=5_000)
